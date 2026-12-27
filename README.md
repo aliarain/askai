@@ -164,7 +164,7 @@ Every destination shows its logo by default. Turn them off, or replace one:
 <AskAI icons={{ chatgpt: MyOwnMark }} … />   // the rest keep their logo
 ```
 
-Seven vendors ship their real mark — OpenAI, Claude, Grok, Perplexity, Mistral, Qwen and Z.ai — reproduced exactly as supplied, with their own colours. The rest get a monogram in their brand colour, because an approximated logo is worse than none: it is visibly wrong, and an altered mark is the thing vendors most clearly prohibit. Nothing here is redrawn or recoloured.
+All 18 use the vendor's own mark, never a redrawn one. A custom destination gets a dot in its colour unless you pass an icon.
 
 To use the marks elsewhere, `import { logos } from '@raptrx/askai/logos'`. They are third-party trademarks: most vendors require the mark be unaltered and several require written permission, so check their brand guidelines before shipping.
 

@@ -68,7 +68,7 @@ Two things matter most:
 
 **Do not pass huge content and assume it arrives.** Destinations cap between 7,500 and 16,000 characters. For anything long, let the user copy instead — that is what the primary button is for. If you need to know, check `buildPrompt(...).truncated`.
 
-**Logos show by default.** Pass `icons={false}` for neutral dots, or `icons={{ chatgpt: MyIcon }}` to replace one. Never hand-draw a mark to fill a gap — the eleven destinations without a real logo intentionally use a monogram, and an approximated mark is both visibly wrong and the thing vendors most clearly prohibit.
+**Logos show by default.** Pass `icons={false}` for neutral dots, or `icons={{ chatgpt: MyIcon }}` to replace one. Never hand-draw a mark. A custom destination without an icon gets a dot in its colour, and an approximated logo is both visibly wrong and the thing vendors most clearly prohibit.
 
 **Do not hand-write the URLs.** `chatgpt.com/?q=` looks like it works and is the fragile path; `?prompt=` is the stable one. The registry exists precisely so nobody has to remember this.
 

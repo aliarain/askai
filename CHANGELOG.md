@@ -8,7 +8,8 @@
   link-sized prompt on the clipboard: 39,000 characters became about 4,000,
   with no warning. The new `formatPrompt()` export returns the whole prompt.
 - Logos show by default in `<AskAI>` and `<AskAILink>`. Pass `icons={false}`
-  for the previous neutral dots.
+  for the previous neutral dots. All 18 now have a real mark; the letter tiles
+  are gone.
 - Redesigned shadcn component: a 36px button that offers all 18 destinations
   by default, each with its logo and name. `services="default"` gives a list of
   four that also says which send now and which wait for Enter. Copy keeps code
