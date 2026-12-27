@@ -91,6 +91,21 @@ function assertUsable(service: AiService, def: ServiceDefinition | undefined): S
 }
 
 /**
+ * Assemble the whole prompt with no length limit: what a copy action should use.
+ * Deep links are bounded by URL length; the clipboard is not.
+ */
+export function formatPrompt(
+  goal: string,
+  content: PromptContent,
+  options: Pick<CreatePromptOptions, 'format' | 'language'> = {}
+): string {
+  const { text, language } = normalizeContent(content);
+  const lang = options.language ?? language ?? '';
+  const isCode = resolveFormat(text, options.format, lang !== '') === 'code';
+  return `${goal}\n\n${isCode ? fence(text, lang) : text}`;
+}
+
+/**
  * Assemble the prompt and the deep link for one destination.
  *
  * Unlike {@link createAiPrompt} this reports whether the content had to be cut

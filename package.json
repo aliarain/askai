@@ -1,7 +1,7 @@
 {
   "name": "@raptrx/askai",
   "version": "2.0.1",
-  "description": "Verified AI deep-links and an Ask AI split button for ChatGPT, Claude, Perplexity, Grok and more",
+  "description": "Ask AI button for React and shadcn/ui: open any page, code or error in ChatGPT, Claude, Perplexity, Grok and more, or copy it as a prompt",
   "keywords": [
     "ai",
     "chatgpt",
@@ -15,7 +15,17 @@
     "prompt",
     "deep-link",
     "ask-ai",
+    "ask-ai-button",
+    "open-in-chatgpt",
+    "open-in-claude",
+    "copy-prompt",
+    "copy-page",
+    "docs",
+    "llm",
+    "shadcn",
+    "shadcn-ui",
     "react",
+    "nextjs",
     "cli"
   ],
   "homepage": "https://docs.aliarain.com/askai",
@@ -62,7 +72,8 @@
   },
   "files": [
     "dist",
-    "r"
+    "r",
+    "AGENTS.md"
   ],
   "sideEffects": false,
   "scripts": {

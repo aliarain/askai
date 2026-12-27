@@ -17,8 +17,7 @@ export function AskAIDemo() {
         <AskAI
           goal="Introduce this project and explain what makes it different."
           content="askai sends anything on a page to an AI with deep links that are verified weekly."
-          title="Ask an AI about askai"
-          description="Pick a destination. The prompt is already written."
+          title="Ask AI about askai"
         />
       </section>
 
@@ -30,10 +29,10 @@ export function AskAIDemo() {
             <AskAI
               sparkOnly
               size="compact"
-              side="left"
+              side="bottom"
               goal="Explain this function and suggest a test for it"
               content={{ text: SNIPPET, language: "ts" }}
-              tooltip="ask an ai about this"
+              tooltip="Ask AI about this function"
             />
           </div>
         </div>
@@ -41,15 +40,13 @@ export function AskAIDemo() {
 
       <section className="flex flex-col items-center gap-3">
         <p className="text-xs uppercase tracking-widest text-muted-foreground">
-          Every verified destination
+          A short list
         </p>
         <AskAI
-          services="all"
-          label="pick from 18"
+          services="default"
           side="bottom"
           goal="Summarise this"
           content="Deep-link parameters are undocumented and change without notice. This package verifies them weekly and refuses the ones that never worked."
-          description="All eighteen verified destinations. Deprecated ones are excluded automatically."
         />
       </section>
     </div>

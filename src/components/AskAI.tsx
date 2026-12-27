@@ -48,8 +48,8 @@ export interface AskAIProps {
   label?: string;
   /** Label shown for two seconds after a successful copy. */
   copiedLabel?: string;
-  /** Custom icons per service. See `@raptrx/askai/logos` for vendor marks. */
-  icons?: ServiceIcons;
+  /** Your own icon per service, replacing its logo. `false` shows neutral dots instead of logos. */
+  icons?: ServiceIcons | false;
   /** Force a colour scheme instead of following the system. */
   theme?: 'light' | 'dark' | 'auto';
   /** Which edge the menu aligns to. */

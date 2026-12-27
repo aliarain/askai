@@ -12,10 +12,11 @@
  */
 
 import * as React from "react";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import {
   buildPrompt,
   DEFAULT_SERVICE_IDS,
+  looksLikeCode,
   VERIFIED_SERVICE_IDS,
   type AiService,
   type PromptContent,
@@ -25,21 +26,9 @@ import { logos } from "@raptrx/askai/logos";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-// No Tooltip primitive on purpose. shadcn now ships two generations of it —
-// Radix, composed with `asChild`, and Base UI, composed with `render` — and a
-// file that nests a trigger inside a trigger can only be written for one. The
-// hover-revealed name on each destination carries the same information.
-
-// ---------------------------------------------------------------------------
-// Mascot
-// ---------------------------------------------------------------------------
-
 /**
- * A sparkle that breathes, and wakes up when the popover opens.
- *
- * Purely decorative — `aria-hidden` — and driven by two keyframes the registry
- * installs into your stylesheet (`askai-breathe`, `askai-orbit`). Swap it out
- * with the `mascot` prop if it does not suit the page.
+ * A sparkle that turns, and gains two companions, on hover and while open.
+ * Still otherwise. Swap it out with the `mascot` prop.
  */
 export function AskAISpark({
   awake = false,
@@ -50,56 +39,29 @@ export function AskAISpark({
   size?: "default" | "compact";
   className?: string;
 }) {
-  const px = size === "compact" ? 28 : 36;
+  const companion = cn(
+    "origin-center scale-0 opacity-0 transition duration-300 [transform-box:fill-box] motion-reduce:transition-none",
+    "group-hover/askai:scale-100 group-hover/askai:opacity-100",
+    awake && "scale-100 opacity-100"
+  );
   return (
-    <span
+    <svg
       aria-hidden="true"
-      data-awake={awake || undefined}
-      className={cn(
-        "group/spark relative inline-grid shrink-0 place-items-center rounded-[11px]",
-        "bg-gradient-to-br from-primary/15 via-primary/5 to-transparent",
-        "ring-1 ring-inset ring-primary/15 transition-colors duration-300",
-        "data-[awake]:from-primary/25 data-[awake]:ring-primary/30",
-        className
-      )}
-      style={{ width: px, height: px }}
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      className={cn("shrink-0", size === "compact" ? "size-4" : "size-[18px]", className)}
     >
-      {/* Main star: breathes on a slow loop, snaps to full when awake. */}
-      <svg
-        viewBox="0 0 16 16"
+      <path
         className={cn(
-          "text-primary transition-transform duration-300 ease-out",
-          "animate-[askai-breathe_3.6s_ease-in-out_infinite]",
-          "group-data-[awake]/spark:rotate-[15deg] group-data-[awake]/spark:scale-110"
+          "origin-center transition-transform duration-300 ease-out [transform-box:fill-box] motion-reduce:transition-none",
+          "group-hover/askai:rotate-90",
+          awake && "rotate-90"
         )}
-        style={{ width: px * 0.55, height: px * 0.55 }}
-        fill="currentColor"
-      >
-        <path d="M8 1.75 9.4 5.9a2 2 0 0 0 1.2 1.2L14.25 8.5l-3.65 1.4a2 2 0 0 0-1.2 1.2L8 15.25l-1.4-4.15a2 2 0 0 0-1.2-1.2L1.75 8.5 5.4 7.1a2 2 0 0 0 1.2-1.2Z" />
-      </svg>
-      {/* Two satellites: parked when idle, orbit when awake. */}
-      {[0, 1].map((i) => (
-        <svg
-          key={i}
-          viewBox="0 0 16 16"
-          fill="currentColor"
-          className={cn(
-            "absolute text-primary/70 opacity-0 transition-opacity duration-300",
-            "group-data-[awake]/spark:opacity-100",
-            "group-data-[awake]/spark:animate-[askai-orbit_2.8s_linear_infinite]"
-          )}
-          style={{
-            width: px * 0.22,
-            height: px * 0.22,
-            animationDelay: i ? "-1.4s" : "0s",
-            // Orbit radius, read by the keyframe.
-            ["--askai-r" as string]: `${px * 0.38}px`,
-          }}
-        >
-          <path d="M8 3 9 6.6 12.5 8 9 9.4 8 13 7 9.4 3.5 8 7 6.6Z" />
-        </svg>
-      ))}
-    </span>
+        d="M9 3.5 10.6 8a2 2 0 0 0 1.4 1.4l4.5 1.6-4.5 1.6a2 2 0 0 0-1.4 1.4L9 18.5 7.4 14A2 2 0 0 0 6 12.6L1.5 11 6 9.4A2 2 0 0 0 7.4 8Z"
+      />
+      <path className={companion} d="m16 1 .9 2.1L19 4l-2.1.9L16 7l-.9-2.1L13 4l2.1-.9Z" />
+      <path className={cn(companion, "delay-75")} d="m17 14.5.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6Z" />
+    </svg>
   );
 }
 
@@ -114,18 +76,19 @@ export type AskAIProps = {
   goal?: string;
   /** Heading inside the popover. */
   title?: string;
-  /** Sub-heading inside the popover. */
+  /** Line under the heading. Defaults to `goal`, so people see what will be asked. */
   description?: string;
   /** Text on the trigger. Ignored when `sparkOnly`. */
   label?: string;
   /** Native title on the trigger. Defaults to the label when `sparkOnly`. */
   tooltip?: string;
-  /** Render just the mascot in a round trigger, no label. */
+  /** Render just the mascot in a square trigger, no label. */
   sparkOnly?: boolean;
   /** Replace the default mascot. */
   mascot?: React.ReactNode;
   /**
-   * Destinations to offer. `'default'` is four, `'all'` is every verified one.
+   * Destinations to offer. `'all'`, the default, is every verified one; `'default'`
+   * is a short list of four. Over five show as a grid, fewer as a list.
    * Deprecated ids (Gemini, Microsoft Copilot) throw — they never worked.
    */
   services?: AiService[] | "default" | "all";
@@ -144,10 +107,54 @@ export type AskAIProps = {
 };
 
 function resolveServices(services: AskAIProps["services"]): AiService[] {
-  if (services === "all") return [...VERIFIED_SERVICE_IDS];
-  if (!services || services === "default") return [...DEFAULT_SERVICE_IDS];
+  if (!services || services === "all") return [...VERIFIED_SERVICE_IDS];
+  if (services === "default") return [...DEFAULT_SERVICE_IDS];
   return services;
 }
+
+// shortcut: repeats the package's code fencing, replace with its `formatPrompt` once 2.1 is the minimum version.
+function fullText(goal: string, content: PromptContent): string {
+  const { text, language } =
+    typeof content === "string"
+      ? { text: content, language: undefined }
+      : "text" in content && typeof content.text === "string"
+        ? (content as { text: string; language?: string })
+        : { text: JSON.stringify(content, null, 2), language: "json" };
+  if (!language && !looksLikeCode(text)) return `${goal}\n\n${text}`;
+  const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+  const bar = "`".repeat(Math.max(3, longest + 1));
+  return `${goal}\n\n${bar}${language ?? ""}\n${text}\n${bar}`;
+}
+
+/** Arrow keys, Home and End move between options; Tab still works as usual. */
+function moveFocus(e: React.KeyboardEvent<HTMLDivElement>, cols: number) {
+  if ((e.target as HTMLElement).tagName === "TEXTAREA") return;
+  const options = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("[data-askai-option]"));
+  const at = options.indexOf(document.activeElement as HTMLElement);
+  const last = options.length - 1;
+  // Option 0 is Copy, which sits alone above the grid.
+  const to = {
+    ArrowDown: at < 1 ? at + 1 : at + cols,
+    ArrowUp: at - cols,
+    ArrowRight: at + 1,
+    ArrowLeft: at - 1,
+    Home: 0,
+    End: last,
+  }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  options[Math.min(Math.max(to, 0), last)]?.focus();
+}
+
+const COLS = 3;
+
+const option = cn(
+  "group/option w-full cursor-pointer rounded-md text-foreground",
+  "transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none",
+  "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+);
+const row = cn(option, "flex h-9 items-center gap-2.5 px-2 text-sm pointer-coarse:h-11");
+const tile = cn(option, "relative flex h-14 flex-col items-center justify-center gap-1.5 px-1 text-[11px]");
 
 async function writeClipboard(text: string): Promise<boolean> {
   try {
@@ -161,15 +168,15 @@ async function writeClipboard(text: string): Promise<boolean> {
 export function AskAI({
   content,
   goal = "Help me with this",
-  title = "Ask an AI about this",
-  description = "Pick where to send it. The prompt is ready to go.",
-  label = "ask an ai",
+  title = "Ask AI about this",
+  description = goal,
+  label = "Ask AI",
   tooltip,
   sparkOnly = false,
   mascot,
   services,
   size = "default",
-  side = "top",
+  side = "bottom",
   align = "end",
   defaultOpen = false,
   open,
@@ -209,21 +216,10 @@ export function AskAI({
   );
 
   // The clipboard gets the untruncated prompt: it has no length ceiling.
-  const fullPrompt = React.useMemo(() => {
-    const text =
-      typeof content === "string"
-        ? content
-        : "text" in (content as object)
-          ? (content as { text: string }).text
-          : JSON.stringify(content, null, 2);
-    return `${goal}\n\n${text}`;
-  }, [goal, content]);
+  const fullPrompt = React.useMemo(() => fullText(goal, content), [goal, content]);
 
-  const truncatedCount = results.filter((r) => r.truncated).length;
-
-  // A row of tall tiles reads well up to five destinations. Past that it
-  // collapses into slivers, so switch to a grid of squarer tiles.
-  const dense = results.length > 5;
+  const shortened = results.filter((r) => r.truncated).length;
+  const grid = results.length > 5;
 
   React.useEffect(() => {
     if (!copied) return;
@@ -244,148 +240,122 @@ export function AskAI({
   }, [fullPrompt, onCopy]);
 
   const tooltipText = tooltip ?? (sparkOnly ? label : undefined);
-
-  const trigger = (
-    <PopoverTrigger
-      className={cn(
-        "group inline-flex cursor-pointer items-center justify-center text-foreground",
-        "transition-[transform,background-color,box-shadow] duration-200 ease-out",
-        "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        "data-[state=open]:bg-muted/60",
-        sparkOnly
-          ? cn(
-              "rounded-full bg-muted/30 ring-1 ring-inset ring-border/60",
-              size === "compact" ? "size-11" : "size-14"
-            )
-          : cn(
-              "rounded-full bg-muted/30 ring-1 ring-inset ring-border/60 font-medium tracking-tight",
-              size === "compact"
-                ? "h-11 gap-2.5 ps-3.5 pe-2 text-sm"
-                : "h-14 gap-3.5 ps-5 pe-2.5 text-base"
-            ),
-        className
-      )}
-      style={style}
-      aria-label={sparkOnly ? tooltipText ?? label : undefined}
-      title={tooltipText}
-    >
-      {!sparkOnly && <span>{label}</span>}
-      <span className="transition-transform duration-200 group-hover:-translate-y-0.5">
-        {mascot ?? <AskAISpark awake={isOpen} size={size} />}
-      </span>
-    </PopoverTrigger>
-  );
+  const compact = size === "compact";
 
   return (
     <Popover open={isOpen} onOpenChange={changeOpen}>
-      {trigger}
+      <PopoverTrigger
+        className={cn(
+          "group/askai inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-background font-medium text-foreground shadow-xs",
+          "transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          isOpen && "bg-muted",
+          compact ? "h-8 text-xs" : "h-9 text-sm",
+          sparkOnly
+            ? cn("pointer-coarse:size-11", compact ? "w-8" : "w-9")
+            : cn("pointer-coarse:h-11", compact ? "px-2.5" : "px-3"),
+          className
+        )}
+        style={style}
+        aria-label={sparkOnly ? tooltipText : undefined}
+        title={tooltipText}
+      >
+        {mascot ?? <AskAISpark awake={isOpen} size={size} />}
+        {!sparkOnly && <span>{label}</span>}
+      </PopoverTrigger>
 
-        <PopoverContent
-          side={side}
-          align={align}
-          sideOffset={14}
-          className={cn(
-            "w-[21rem] max-w-[calc(100vw-1.5rem)] rounded-[22px] p-4 sm:w-96 sm:p-5",
-            "bg-background/85 text-foreground shadow-xl ring-1 ring-inset ring-border/50 backdrop-blur-xl backdrop-saturate-150"
+      <PopoverContent
+        side={side}
+        align={align}
+        sideOffset={6}
+        aria-label={title}
+        onKeyDown={(e) => moveFocus(e, grid ? COLS : 1)}
+        className={cn("block max-w-[calc(100vw-1.5rem)] rounded-xl p-1.5", grid ? "w-[21rem]" : "w-72")}
+      >
+        <div className="px-2 pb-2 pt-1.5">
+          <p className="text-sm font-medium">{title}</p>
+          {description && (
+            <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{description}</p>
           )}
-        >
-          <p className="text-sm font-medium tracking-tight sm:text-base">{title}</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            {description}
+        </div>
+
+        {/* First on purpose: copying is the one route that never shortens. */}
+        <button type="button" data-askai-option="" onClick={() => void copyPrompt()} className={row}>
+          {copied ? (
+            <Check aria-hidden="true" className="size-[18px]" />
+          ) : (
+            <Copy aria-hidden="true" className="size-[18px]" />
+          )}
+          <span aria-live="polite">{copied ? "Copied" : "Copy prompt"}</span>
+          {shortened > 0 && <span className="ms-auto text-xs text-muted-foreground">Full text</span>}
+        </button>
+
+        {fallback && (
+          <textarea
+            readOnly
+            rows={3}
+            value={fullPrompt}
+            onFocus={(e) => e.currentTarget.select()}
+            aria-label="Select and copy this prompt"
+            className="my-1 w-full rounded-md border border-border bg-background p-2 text-xs text-foreground outline-none focus:ring-2 focus:ring-ring"
+          />
+        )}
+
+        <div aria-hidden="true" className="-mx-1.5 my-1.5 h-px bg-border" />
+
+        <ul className={cn(grid && "grid max-h-[min(22rem,50vh)] grid-cols-3 gap-0.5 overflow-y-auto overscroll-contain")}>
+          {results.map((r, i) => {
+            const Mark = logos[String(r.service)];
+            const hint = r.truncated ? "Shortened" : r.autoSubmit ? "Sends now" : "Press Enter";
+            return (
+              <li key={`${i}-${String(r.service)}`} className="min-w-0">
+                <a
+                  data-askai-option=""
+                  href={r.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={grid ? `${r.name}: ${hint.toLowerCase()}` : undefined}
+                  onClick={() => onOpen?.(r)}
+                  className={grid ? tile : row}
+                >
+                  {Mark ? (
+                    <Mark
+                      size={grid ? 20 : 18}
+                      className="shrink-0 transition-transform duration-150 group-hover/option:scale-110 motion-reduce:transition-none"
+                    />
+                  ) : (
+                    <span aria-hidden="true" className="w-5 text-center text-xs font-semibold">
+                      {r.name.slice(0, 1)}
+                    </span>
+                  )}
+                  <span className="max-w-full truncate">{r.name}</span>
+                  <span
+                    className={cn(
+                      grid ? "sr-only" : "ms-auto shrink-0 text-xs text-muted-foreground",
+                      !grid && r.truncated && "text-amber-700 dark:text-amber-400"
+                    )}
+                  >
+                    {hint}
+                  </span>
+                  {/* Only when some are cut and some are not; otherwise the note below says it. */}
+                  {grid && r.truncated && shortened < results.length && (
+                    <span aria-hidden="true" className="absolute end-2 top-2 size-1.5 rounded-full bg-amber-500" />
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+
+        {(shortened > 0 || grid) && (
+          <p className="-mx-1.5 mt-1.5 border-t border-border px-3.5 pb-1 pt-2 text-xs text-muted-foreground">
+            {shortened === 0
+              ? "Some send right away, others wait for you to press Enter."
+              : shortened === results.length
+                ? "Too long for a link. Copy the prompt to send all of it."
+                : "Dots mark links that carry a shortened prompt. Copy sends all of it."}
           </p>
-
-          <div
-            className={cn("mt-4 gap-1.5", dense ? "grid grid-cols-6" : "flex")}
-            role="group"
-            aria-label="Choose an AI assistant"
-          >
-            {results.map((r) => {
-              const Mark = logos[String(r.service)];
-              const hint = r.autoSubmit
-                ? `runs in ${r.name}`
-                : `opens ${r.name} — press Enter to send`;
-              return (
-                    <a
-                      key={String(r.service)}
-                      title={hint}
-                      href={r.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => onOpen?.(r)}
-                      aria-label={`${r.name}: ${r.autoSubmit ? "runs the prompt on arrival" : "opens with the prompt ready to send"}${
-                        r.truncated ? `, shortened by ${r.droppedChars} characters` : ""
-                      }`}
-                      className={cn(
-                        "group/item relative flex min-w-0 items-center justify-center bg-muted text-foreground/60",
-                        "transition-[transform,background-color,color,box-shadow] duration-200 ease-out",
-                        "hover:-translate-y-1 hover:bg-background hover:text-foreground hover:shadow-md",
-                        "focus-visible:-translate-y-1 focus-visible:bg-background focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        dense
-                          ? "h-12 rounded-[12px]"
-                          : "h-[4.5rem] flex-1 rounded-[14px] first:rounded-l-[18px] last:rounded-r-[18px]"
-                      )}
-                    >
-                      {Mark ? (
-                        <Mark
-                          size={dense ? 20 : 26}
-                          className="transition-transform duration-200 group-hover/item:-translate-y-1.5 group-hover/item:scale-[.94] group-focus-visible/item:-translate-y-1.5"
-                        />
-                      ) : (
-                        <span className="text-sm font-semibold">{r.name.slice(0, 2)}</span>
-                      )}
-                      {!dense && (
-                        <span className="absolute bottom-1.5 translate-y-1 text-[10px] opacity-0 transition-[opacity,transform] duration-200 group-hover/item:translate-y-0 group-hover/item:opacity-100 group-focus-visible/item:translate-y-0 group-focus-visible/item:opacity-100">
-                          {r.name}
-                        </span>
-                      )}
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="absolute right-1.5 top-1.5 size-3 text-primary opacity-0 transition-opacity duration-200 group-hover/item:opacity-100 group-focus-visible/item:opacity-100"
-                      />
-                      {r.truncated && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-1.5 top-1.5 size-1.5 rounded-full bg-amber-500"
-                          title="Shortened to fit"
-                        />
-                      )}
-                    </a>
-              );
-            })}
-          </div>
-
-          {truncatedCount > 0 && (
-            <p className="mt-2.5 text-[11px] leading-snug text-muted-foreground">
-              <span className="me-1 inline-block size-1.5 rounded-full bg-amber-500 align-middle" />
-              Shortened to fit {truncatedCount === 1 ? "one link" : `${truncatedCount} links`}.
-              Copy sends all of it.
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={() => void copyPrompt()}
-            className={cn(
-              "mt-3 flex min-h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-xs text-muted-foreground",
-              "transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              "[&_svg]:size-3.5"
-            )}
-          >
-            {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-            <span>{copied ? "copied" : "copy the prompt instead"}</span>
-          </button>
-
-          {fallback && (
-            <textarea
-              readOnly
-              rows={3}
-              value={fullPrompt}
-              onFocus={(e) => e.currentTarget.select()}
-              aria-label="Select and copy this prompt"
-              className="mt-3 w-full rounded-lg border border-border bg-background p-2 text-xs text-foreground outline-none focus:ring-2 focus:ring-ring"
-            />
-          )}
-        </PopoverContent>
+        )}
+      </PopoverContent>
     </Popover>
   );
 }

@@ -10,13 +10,25 @@ You are reading this because someone asked you to add an "Ask AI" button to thei
 npm i @raptrx/askai
 ```
 
+**On shadcn/ui** (there is a `components.json`), add the registry item, which uses the project's own Popover and tokens. Import it from `@/components/ui/askai`; it needs no stylesheet:
+
+```bash
+npx shadcn@latest add https://raw.githubusercontent.com/aliarain/askai/main/r/askai.json
+```
+
 **Generating the code** suits projects that vendor their UI (shadcn-style) or cannot take a dependency:
 
 ```bash
 npx @raptrx/askai init
 ```
 
-This is interactive — three prompts: default goal, destinations, output directory. If you cannot drive a TTY, install the package instead rather than hand-writing the files.
+With no terminal it skips the prompts and uses the defaults. To choose:
+
+```bash
+npx @raptrx/askai init --services chatgpt,claude --goal "Explain this code" --dir ./src/components/ask-ai
+```
+
+It refuses to overwrite existing files unless you pass `--force`.
 
 ## The minimum correct integration
 
@@ -56,7 +68,7 @@ Two things matter most:
 
 **Do not pass huge content and assume it arrives.** Destinations cap between 7,500 and 16,000 characters. For anything long, let the user copy instead — that is what the primary button is for. If you need to know, check `buildPrompt(...).truncated`.
 
-**Logos are opt-in, not default.** Add them with `import { logos } from '@raptrx/askai/logos'` and pass `icons={logos}`. Never hand-draw a mark to fill a gap — the eleven destinations without a real logo intentionally use a monogram, and an approximated mark is both visibly wrong and the thing vendors most clearly prohibit.
+**Logos show by default.** Pass `icons={false}` for neutral dots, or `icons={{ chatgpt: MyIcon }}` to replace one. Never hand-draw a mark. A custom destination without an icon gets a dot in its colour, and an approximated logo is both visibly wrong and the thing vendors most clearly prohibit.
 
 **Do not hand-write the URLs.** `chatgpt.com/?q=` looks like it works and is the fragile path; `?prompt=` is the stable one. The registry exists precisely so nobody has to remember this.
 

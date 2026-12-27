@@ -32,8 +32,8 @@ export interface AskAILinkProps
   children?: React.ReactNode;
   /** Show a leading glyph. */
   showIcon?: boolean;
-  /** Custom icons per service. */
-  icons?: ServiceIcons;
+  /** Your own icon per service, replacing its logo. `false` shows a neutral dot. */
+  icons?: ServiceIcons | false;
   /** Force a colour scheme instead of following the system. */
   theme?: 'light' | 'dark' | 'auto';
   /** Drop the built-in classes, keeping behaviour and your own. */

@@ -19,22 +19,6 @@ const OUT = path.join(root, 'r');
 
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
-/**
- * Keyframes the mascot relies on. Shipped via the registry's `css` field so
- * they are added to the consumer's stylesheet on install — a component file
- * cannot carry @keyframes on its own.
- */
-const css = {
-  '@keyframes askai-breathe': {
-    '0%, 100%': { transform: 'scale(1) rotate(0deg)', opacity: '0.85' },
-    '50%': { transform: 'scale(1.08) rotate(8deg)', opacity: '1' },
-  },
-  '@keyframes askai-orbit': {
-    from: { transform: 'rotate(0deg) translateX(var(--askai-r, 14px)) rotate(0deg)' },
-    to: { transform: 'rotate(360deg) translateX(var(--askai-r, 14px)) rotate(-360deg)' },
-  },
-};
-
 const items = [
   {
     name: 'askai',
@@ -53,7 +37,6 @@ const items = [
         target: 'components/ui/askai.tsx',
       },
     ],
-    css,
     docs: read('registry/docs/askai.md'),
     categories: ['ai', 'buttons'],
   },
@@ -62,7 +45,8 @@ const items = [
     type: 'registry:example',
     title: 'Ask AI demo',
     description: 'The demo from the docs: every variant of the launcher, wired to real content.',
-    registryDependencies: ['@raptrx/askai'],
+    // By URL: the @raptrx namespace only resolves for projects that configured it.
+    registryDependencies: ['https://raw.githubusercontent.com/aliarain/askai/main/r/askai.json'],
     files: [
       {
         path: 'registry/examples/askai-demo.tsx',
@@ -90,7 +74,7 @@ const index = {
   $schema: 'https://ui.shadcn.com/schema/registry.json',
   name: 'raptrx',
   homepage: 'https://docs.aliarain.com/askai',
-  items: items.map(({ docs, css: _css, ...rest }) => rest),
+  items: items.map(({ docs, ...rest }) => rest),
 };
 fs.writeFileSync(path.join(OUT, 'registry.json'), JSON.stringify(index, null, 2) + '\n');
 

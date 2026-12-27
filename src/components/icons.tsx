@@ -1,17 +1,11 @@
 import * as React from 'react';
+import { logos } from './logos.generated';
 
 /**
- * Neutral interface glyphs.
+ * Interface glyphs, and the lookup that picks a destination's icon.
  *
- * This package deliberately ships no vendor logos. Every AI vendor's brand
- * guidelines require their mark to be used exactly as supplied, and most
- * prohibit pairing it with a third party's UI or recolouring it — which is what
- * a `currentColor` icon inside someone else's button does. Shipping marks in a
- * library would push that exposure onto every consumer, so destinations are
- * identified by name and a neutral glyph.
- *
- * If you have cleared a vendor's mark for your own product, pass it per service
- * via the `icons` prop. See the docs for the shape.
+ * Vendor logos live in `logos.generated.tsx`, exactly as supplied. They show by
+ * default; `icons={false}` replaces them with neutral dots.
  *
  * All glyphs are 1.5px stroke on a 16px grid, matching the optical weight of
  * the 500-weight label beside them, and take their colour from `currentColor`.
@@ -115,7 +109,7 @@ export const BrandDot: React.FC<IconProps & { color?: string }> = ({
     {...rest}
   >
     <circle cx="8" cy="8" r="5" fill={color} />
-    <circle cx="8" cy="8" r="5" stroke="currentColor" strokeOpacity="0.22" />
+    <circle cx="8" cy="8" r="5" stroke="currentColor" strokeOpacity="0.4" />
   </svg>
 );
 BrandDot.displayName = 'BrandDot';
@@ -123,16 +117,17 @@ BrandDot.displayName = 'BrandDot';
 /**
  * Resolve the glyph for a destination.
  *
- * A consumer-supplied icon wins; otherwise a brand-coloured dot when we know
- * the colour, and the neutral sparkle when we do not.
+ * A consumer-supplied icon wins, then the vendor's logo. `icons={false}` turns
+ * logos off; that, or a custom destination, gets a dot in its brand colour, and
+ * the neutral sparkle when there is no colour.
  */
 export function getIcon(
   service: string,
-  icons?: ServiceIcons,
+  icons?: ServiceIcons | false,
   color?: string
 ): React.FC<IconProps> {
-  const custom = icons?.[service];
-  if (custom) return custom;
+  const icon = icons === false ? undefined : (icons?.[service] ?? logos[service]);
+  if (icon) return icon;
   if (!color) return SparkleIcon;
   const Dot: React.FC<IconProps> = (props) => <BrandDot color={color} {...props} />;
   Dot.displayName = `BrandDot(${service})`;

@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- `init` works without a terminal. It previously exited 0 having written
+  nothing. New options: `--yes`, `--services`, `--goal`, `--dir`, `--force`.
+- **Copy no longer shortens long prompts.** `<AskAI>` and `useAskAI` put a
+  link-sized prompt on the clipboard: 39,000 characters became about 4,000,
+  with no warning. The new `formatPrompt()` export returns the whole prompt.
+- Logos show by default in `<AskAI>` and `<AskAILink>`. Pass `icons={false}`
+  for the previous neutral dots. All 18 now have a real mark; the letter tiles
+  are gone.
+- Redesigned shadcn component: a 36px button that offers all 18 destinations
+  by default, each with its logo and name. `services="default"` gives a list of
+  four that also says which send now and which wait for Enter. Copy keeps code
+  fences, arrow keys move between rows, and nothing animates while idle.
+  Installed copies are unchanged until you run `shadcn add` again.
+- `--version` reports the installed version instead of a stale constant.
+- `AGENTS.md` ships in the npm package, and the repo has an installable agent
+  skill: `npx skills add aliarain/askai`.
+- The `askai-demo` registry item installs by URL without the `@raptrx`
+  namespace configured.
+
 ## 2.0.1
 
 - Ships as a shadcn registry item: `npx shadcn@latest add @raptrx/askai`
