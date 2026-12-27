@@ -1,12 +1,8 @@
 /**
- * Vendor brand marks, as an opt-in subpath.
- *
- * Deliberately not exported from the package root. Shipping a third party's
- * trademark is a decision the consuming product must make for itself, so it
- * requires an explicit import:
+ * Vendor brand marks as components, for using them outside `<AskAI>`, which
+ * already shows them by default (`icons={false}` turns them off).
  *
  *   import { logos } from '@raptrx/askai/logos';
- *   <AskAI icons={logos} … />
  *
  * Marks are reproduced exactly as supplied by each vendor. Check their brand
  * guidelines before shipping — most require the mark be used unaltered, and

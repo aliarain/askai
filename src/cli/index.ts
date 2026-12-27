@@ -2,6 +2,7 @@ import prompts from 'prompts';
 import pc from 'picocolors';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import {
   SERVICE_DEFINITIONS,
   DEFAULT_SERVICE_IDS,
@@ -9,7 +10,10 @@ import {
 } from '../core';
 import { renderCore, renderButton, renderLink } from './templates';
 
-const VERSION = '2.0.0';
+// Read at runtime from the installed package, so it cannot drift from the release.
+const VERSION: string = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../package.json'), 'utf-8')
+).version;
 
 const LOGO = `
   ${pc.bold(pc.cyan('askai'))} ${pc.dim('v' + VERSION)}
@@ -49,7 +53,50 @@ function detectFramework(cwd: string): { framework: string; suggestedPath: strin
   return { framework, suggestedPath };
 }
 
-async function init(): Promise<void> {
+interface InitAnswers {
+  goal: string;
+  services: string[];
+  dir: string;
+}
+
+/**
+ * Answers for `init` without prompting, or null when a person should be asked.
+ * Coding agents and CI have no TTY; prompting there exits 0 having written nothing.
+ */
+function answersFromFlags(args: string[], suggestedPath: string): (InitAnswers & { force: boolean }) | null {
+  if (!args.length && process.stdin.isTTY) return null;
+
+  const { values } = parseArgs({
+    args,
+    options: {
+      yes: { type: 'boolean', short: 'y' },
+      force: { type: 'boolean' },
+      goal: { type: 'string' },
+      services: { type: 'string' },
+      dir: { type: 'string' },
+    },
+  });
+
+  const services = values.services
+    ? values.services.split(',').map((s) => s.trim()).filter(Boolean)
+    : [...DEFAULT_SERVICE_IDS];
+  const known = SELECTABLE.map((s) => s.id as string);
+  const unknown = services.filter((s) => !known.includes(s));
+  if (unknown.length || !services.length) {
+    throw new Error(
+      `Unsupported destination: ${unknown.join(', ') || '(none given)'}. Choose from: ${known.join(', ')}`
+    );
+  }
+
+  return {
+    goal: values.goal ?? 'Explain this code',
+    services,
+    dir: values.dir ?? suggestedPath,
+    force: values.force ?? false,
+  };
+}
+
+async function init(args: string[]): Promise<void> {
   console.log(LOGO);
 
   const cwd = process.cwd();
@@ -57,7 +104,8 @@ async function init(): Promise<void> {
   console.log(pc.dim(`  Detected ${pc.cyan(framework)}.`));
   console.log();
 
-  const response = await prompts([
+  const flags = answersFromFlags(args, suggestedPath);
+  const response = flags ?? (await prompts([
     {
       type: 'text',
       name: 'goal',
@@ -86,7 +134,7 @@ async function init(): Promise<void> {
       message: 'Where should the components go?',
       initial: suggestedPath,
     },
-  ]);
+  ]));
 
   if (!response.dir || !response.services?.length) {
     console.log(pc.dim('  Cancelled.'));
@@ -103,6 +151,14 @@ async function init(): Promise<void> {
     ['AskAiButton.tsx', renderButton(selected.map((s) => s.id), response.goal)],
     ['AskAiLink.tsx', renderLink(selected[0].id, response.goal)],
   ];
+
+  // Nobody is there to notice an overwrite, and these files are meant to be edited.
+  const existing = files.map(([name]) => name).filter((name) => fs.existsSync(path.join(outDir, name)));
+  if (flags && !flags.force && existing.length) {
+    throw new Error(
+      `${existing.join(', ')} already exist in ${response.dir}. Pass --force to overwrite.`
+    );
+  }
 
   for (const [name, contents] of files) {
     const target = path.join(outDir, name);
@@ -169,6 +225,14 @@ function showHelp(): void {
       pc.cyan('list') +
       '        Show every destination and its verification status' +
       '\n\n' +
+      pc.bold('  init options') +
+      pc.dim('  (any option, or no terminal, skips the prompts)') +
+      '\n    -y, --yes          Accept the defaults' +
+      '\n    --services <ids>   Comma-separated, e.g. chatgpt,claude' +
+      '\n    --goal <text>      Default goal for the prompt' +
+      '\n    --dir <path>       Output directory' +
+      '\n    --force            Overwrite existing files' +
+      '\n\n' +
       pc.dim('  Docs   https://docs.aliarain.com/askai') +
       '\n' +
       pc.dim('  Built by Ali Arain — https://aliarain.com') +
@@ -209,7 +273,7 @@ function list(): void {
 async function main(): Promise<void> {
   switch (process.argv[2]) {
     case 'init':
-      await init();
+      await init(process.argv.slice(3));
       break;
     case 'list':
       list();

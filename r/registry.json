@@ -9,7 +9,7 @@
       "title": "Ask AI",
       "description": "A popover launcher that sends anything on your page to ChatGPT, Claude, Perplexity, Grok and fourteen more — with deep links that are verified weekly rather than copied once.",
       "dependencies": [
-        "@raptrx/askai@^2.0.0",
+        "@raptrx/askai@^2.0.1",
         "lucide-react"
       ],
       "registryDependencies": [
@@ -33,7 +33,7 @@
       "title": "Ask AI demo",
       "description": "The demo from the docs: every variant of the launcher, wired to real content.",
       "registryDependencies": [
-        "@raptrx/askai"
+        "https://raw.githubusercontent.com/aliarain/askai/main/r/askai.json"
       ],
       "files": [
         {

@@ -1,9 +1,14 @@
 # askai
 
-> Send anything on your page to ChatGPT, Claude, Perplexity or Grok — with deep links that are actually verified.
+> An Ask AI button for React and shadcn/ui. Opens any page, code block or error in ChatGPT, Claude, Perplexity, Grok and more, or copies it as a prompt.
 
 [![npm](https://img.shields.io/npm/v/@raptrx/askai)](https://www.npmjs.com/package/@raptrx/askai)
 [![license](https://img.shields.io/npm/l/@raptrx/askai)](./LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aliarain/askai/main/.github/assets/askai-dark.png">
+  <img src="https://raw.githubusercontent.com/aliarain/askai/main/.github/assets/askai-light.png" width="420" alt="Ask AI button with its popover open: Copy prompt, then 18 AI destinations with logos and names">
+</picture>
 
 ```bash
 npx shadcn@latest add https://raw.githubusercontent.com/aliarain/askai/main/r/askai.json
@@ -12,7 +17,7 @@ npx shadcn@latest add https://raw.githubusercontent.com/aliarain/askai/main/r/as
 ```tsx
 import { AskAI } from "@/components/ui/askai";
 
-<AskAI goal="Explain this function" content={code} label="ask an ai" />
+<AskAI goal="Explain this function" content={code} />
 ```
 
 One file lands in `components/ui/`, built on your own Popover and Tailwind tokens, so it looks native on day one. Add `"@raptrx": "https://raw.githubusercontent.com/aliarain/askai/main/r/{name}.json"` under `registries` in `components.json` and it's `npx shadcn@latest add @raptrx/askai`.
@@ -33,6 +38,14 @@ import '@raptrx/askai/styles.css';
 The shadcn item copies the UI into your project and imports the destination data from `@raptrx/askai`. That split is the point. Every deep-link URL, parameter and length cap is re-verified weekly and arrives through npm; a copy-pasted provider list is correct on the day you paste it and rots from there. The component this was modelled on ships ChatGPT on `?q=` and Perplexity on `/search` — both broken — in every project that copied it, with no way to fix them.
 
 It also works on both generations of shadcn. Current `shadcn init` builds on Base UI; most existing projects are on Radix. The two compose differently (`render` vs `asChild`), so this file avoids the one primitive where that matters. Verified by installing into a fresh project of each kind.
+
+## For coding agents
+
+Read [AGENTS.md](./AGENTS.md) first; it also ships in the package at `node_modules/@raptrx/askai/AGENTS.md`. `init` works without a terminal. To teach your agent when and how to use askai:
+
+```bash
+npx skills add aliarain/askai
+```
 
 ---
 
@@ -90,7 +103,7 @@ result.autoSubmit;    // false — Claude fills the composer, user presses Enter
 | `label` | `'Copy prompt'` | Primary button label |
 | `theme` | `'auto'` | `'light'`, `'dark'`, or follow the system |
 | `align` | `'end'` | Menu alignment |
-| `icons` | — | Your own icon per service |
+| `icons` | logos | Your own icon per service, or `false` for neutral dots |
 | `onCopy` / `onOpen` | — | Analytics hooks |
 
 Full menu-button keyboard support: arrows, Home/End, Escape restores focus to the trigger, Tab exits.
@@ -144,23 +157,16 @@ Use `createRegistry()` rather than the global `addService()` anywhere requests s
 
 ## Logos
 
-Destinations use a neutral glyph by default. Brand marks are one import away:
+Every destination shows its logo by default. Turn them off, or replace one:
 
 ```tsx
-import { logos } from '@raptrx/askai/logos';
-
-<AskAI icons={logos} goal="Explain this" content={code} />
+<AskAI icons={false} … />                    // neutral dots
+<AskAI icons={{ chatgpt: MyOwnMark }} … />   // the rest keep their logo
 ```
 
 Seven vendors ship their real mark — OpenAI, Claude, Grok, Perplexity, Mistral, Qwen and Z.ai — reproduced exactly as supplied, with their own colours. The rest get a monogram in their brand colour, because an approximated logo is worse than none: it is visibly wrong, and an altered mark is the thing vendors most clearly prohibit. Nothing here is redrawn or recoloured.
 
-You can also supply your own per service:
-
-```tsx
-<AskAI icons={{ ...logos, chatgpt: MyOwnMark }} … />
-```
-
-They sit behind a subpath rather than the package root on purpose. Using a third party's trademark in your product is your decision, not a default you inherit — most vendors require the mark be unaltered and several require written permission, so check their brand guidelines before shipping.
+To use the marks elsewhere, `import { logos } from '@raptrx/askai/logos'`. They are third-party trademarks: most vendors require the mark be unaltered and several require written permission, so check their brand guidelines before shipping.
 
 ## CLI — own the code instead
 
@@ -168,6 +174,7 @@ Prefer copying the components into your project, shadcn-style?
 
 ```bash
 npx @raptrx/askai init
+npx @raptrx/askai init --services chatgpt,claude --dir ./src/components/ask-ai   # no prompts
 ```
 
 Generates `core.ts`, `AskAiButton.tsx` and `AskAiLink.tsx` containing only the destinations you pick, with the verified parameters baked in. The generated output is compiled by this repo's test suite on every commit.

@@ -26,7 +26,7 @@ npx shadcn@latest add https://raw.githubusercontent.com/aliarain/askai/main/r/as
 import { AskAI } from "@/components/ui/askai";
 
 export function CodeBlock({ code }: { code: string }) {
-  return <AskAI goal="Explain this function" content={code} label="ask an ai" />;
+  return <AskAI goal="Explain this function" content={code} />;
 }
 ```
 

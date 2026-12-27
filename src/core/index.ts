@@ -36,6 +36,7 @@ export {
 // Prompt and URL building
 export {
   buildPrompt,
+  formatPrompt,
   createAiPrompt,
   createAiPrompts,
   validateUrl,

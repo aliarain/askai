@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildPrompt,
+  formatPrompt,
   createAiPrompt,
   createAiPrompts,
   validateUrl,
@@ -191,5 +192,20 @@ describe('encoded transport budget', () => {
     expect(() =>
       buildPrompt(GOAL, '\n'.repeat(9000), 'chatgpt', { onOverflow: 'error' })
     ).toThrow(/encoded/);
+  });
+});
+
+describe('formatPrompt', () => {
+  it('never shortens, however long the content', () => {
+    const long = 'const a = 1;\n'.repeat(3000);
+    expect(buildPrompt('Explain', long, 'chatgpt').truncated).toBe(true);
+    expect(formatPrompt('Explain', long)).toContain(long);
+  });
+
+  it('matches the prompt a link carries when nothing is cut', () => {
+    for (const content of ['plain words', 'const a = 1;', { text: 'x', language: 'py' }, { id: 1 }]) {
+      const url = new URL(buildPrompt('Explain', content, 'chatgpt').url);
+      expect(formatPrompt('Explain', content)).toBe(url.searchParams.get('prompt'));
+    }
   });
 });

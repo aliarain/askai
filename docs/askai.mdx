@@ -162,8 +162,8 @@ result.autoSubmit;   // false — Claude fills the composer, user presses Enter
   `footer`.
 </ResponseField>
 
-<ResponseField name="icons" type="Record<string, Component>">
-  Custom icon per service. See [Logos](#logos).
+<ResponseField name="icons" type="Record<string, Component> | false">
+  Your own icon per service, or `false` for neutral dots. See [Logos](#logos).
 </ResponseField>
 
 <ResponseField name="onCopy / onOpen" type="function">
@@ -339,25 +339,21 @@ registry.add('acme', {
 
 ## Logos
 
-Neutral glyphs by default. Brand marks are one import away:
+Every destination shows its logo by default. Turn them off, or replace one:
 
 ```tsx
-import { logos } from '@raptrx/askai/logos';
-
-<AskAI icons={logos} goal="Explain this" content={code} />
+<AskAI icons={false} goal="Explain this" content={code} />
+<AskAI icons={{ chatgpt: MyOwnMark }} goal="Explain this" content={code} />
 ```
 
-Seven vendors ship their real mark — OpenAI, Claude, Grok, Perplexity, Mistral,
-Qwen and Z.ai — reproduced exactly as supplied, in their own colours. The rest
-use a monogram in their brand colour, because an approximated logo is worse
-than none: visibly wrong, and an altered mark is what vendors most clearly
-prohibit.
+Seven vendors ship their real mark. The rest use a monogram in their brand
+colour, because an approximated logo is worse than none.
 
 <Note>
-  Logos sit behind a subpath rather than the package root on purpose. Using a
-  third party's trademark is your product's decision, not a default you inherit.
-  Most vendors require the mark be unaltered and several require written
-  permission — check their brand guidelines before shipping.
+  Logos are third-party trademarks. Most vendors require the mark be unaltered
+  and several require written permission — check their brand guidelines before
+  shipping. To use the marks elsewhere, import `logos` from
+  `@raptrx/askai/logos`.
 </Note>
 
 ## CLI

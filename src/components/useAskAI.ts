@@ -3,9 +3,9 @@
 import * as React from 'react';
 import {
   buildPrompt,
+  formatPrompt,
   VERIFIED_SERVICE_IDS,
   DEFAULT_SERVICE_IDS,
-  getService,
   type AiService,
   type CreatePromptOptions,
   type PromptContent,
@@ -146,27 +146,10 @@ export function useAskAI({
     [ids, goal, content, options]
   );
 
-  /**
-   * The prompt for the clipboard, built against whichever destination has the
-   * largest budget so copying is never shortened on a menu item's behalf.
-   */
-  const prompt = React.useMemo(() => {
-    const widest = ids.reduce<{ id: AiService; cap: number } | null>((best, id) => {
-      const cap = getService(id)?.maxLength ?? 0;
-      return !best || cap > best.cap ? { id, cap } : best;
-    }, null);
-    if (!widest) return '';
-    try {
-      const result = buildPrompt(goal, content, widest.id, {
-        ...options,
-        onOverflow: 'truncate',
-      });
-      const def = getService(widest.id)!;
-      return new URL(result.url).searchParams.get(def.param) ?? '';
-    } catch {
-      return '';
-    }
-  }, [ids, goal, content, options]);
+  const prompt = React.useMemo(
+    () => formatPrompt(goal, content, options),
+    [goal, content, options]
+  );
 
   React.useEffect(() => {
     if (!copied) return;

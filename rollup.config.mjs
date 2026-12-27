@@ -4,7 +4,7 @@ import typescript from '@rollup/plugin-typescript';
 import dts from 'rollup-plugin-dts';
 
 const external = ['react', 'react-dom', 'react/jsx-runtime'];
-const cliExternal = ['prompts', 'picocolors', 'fs', 'path', 'node:fs', 'node:path'];
+const cliExternal = ['prompts', 'picocolors', 'fs', 'path', 'node:fs', 'node:path', 'node:util'];
 
 /** Copy the stylesheet into dist, since nothing imports it from JS. */
 function copyStyles() {

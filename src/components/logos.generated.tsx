@@ -7,10 +7,7 @@
  * not force currentColor, and do not redraw them to match a design system:
  * every vendor's brand terms require the mark be used unaltered.
  *
- * These are NOT exported from the package root. Import them deliberately:
- *
- *   import { logos } from '@raptrx/askai/logos';
- *   <AskAI icons={logos} … />
+ * AskAI and AskAILink show these by default; icons={false} turns them off.
  *
  * Using a third party's trademark in your product is your decision to make.
  * Check each vendor's brand guidelines before shipping.
